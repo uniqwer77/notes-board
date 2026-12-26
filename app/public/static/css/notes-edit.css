@@ -1,0 +1,209 @@
+.edit-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 20px 64px;
+}
+
+.edit-splat {
+    position: relative;
+    width: min(94vw, 560px);
+    padding: 36px 38px;
+    border-radius: 38px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(218, 234, 255, 0.38) 100%);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+        0 24px 60px rgba(114, 144, 196, 0.2),
+        inset 0 2px 18px rgba(255, 255, 255, 0.96),
+        inset 0 -10px 26px rgba(162, 190, 238, 0.24);
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.edit-splat--yellow {
+    background: linear-gradient(145deg, rgba(255, 254, 246, 0.68) 0%, rgba(248, 236, 196, 0.42) 100%);
+    border-color: rgba(255, 252, 236, 0.9);
+}
+
+.edit-splat--green {
+    background: linear-gradient(145deg, rgba(248, 255, 251, 0.66) 0%, rgba(208, 244, 224, 0.4) 100%);
+    border-color: rgba(236, 255, 245, 0.9);
+}
+
+.edit-splat--pink {
+    background: linear-gradient(145deg, rgba(255, 249, 253, 0.66) 0%, rgba(248, 218, 236, 0.4) 100%);
+    border-color: rgba(255, 240, 249, 0.9);
+}
+
+.edit-splat__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.edit-splat__heading {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--ink-strong);
+}
+
+.edit-splat__date {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-label {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+}
+
+.form-input,
+.form-textarea {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid rgba(162, 188, 228, 0.48);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    border-color: #7c9ed4;
+    box-shadow: 0 0 0 3px rgba(124, 158, 212, 0.18);
+    background: #ffffff;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 130px;
+    line-height: 1.5;
+}
+
+.edit-options {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.edit-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.edit-color-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.edit-color-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.edit-color-option__pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.edit-color-option--blue .edit-color-option__pill { background: #e3eeff; }
+.edit-color-option--yellow .edit-color-option__pill { background: #fbf0cb; }
+.edit-color-option--green .edit-color-option__pill { background: #daf4e5; }
+.edit-color-option--pink .edit-color-option__pill { background: #f9dfee; }
+
+.edit-color-option input:checked + .edit-color-option__pill {
+    border-color: var(--ink-primary);
+    transform: translateY(-1px);
+}
+
+.edit-pin-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(162, 188, 228, 0.4);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+    cursor: pointer;
+}
+
+.edit-pin-toggle input {
+    accent-color: #6b8cc2;
+}
+
+.edit-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.edit-meta__chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(162, 188, 228, 0.35);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.edit-delete {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(168, 192, 232, 0.3);
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+    .edit-splat {
+        padding: 24px 20px;
+        border-radius: 26px;
+    }
+}

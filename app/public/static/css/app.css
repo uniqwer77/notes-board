@@ -1,0 +1,268 @@
+:root {
+    --sky-top: #e6efff;
+    --sky-mid: #f3f7ff;
+    --sky-bottom: #e8f0fe;
+    --ink-primary: #6385c4;
+    --ink-strong: #4a6ca9;
+    --ink-muted: #8da6d1;
+    --ice-border: rgba(255, 255, 255, 0.78);
+    --ice-surface: rgba(236, 245, 255, 0.42);
+    --ice-shadow: 0 18px 44px rgba(118, 149, 206, 0.2);
+
+    /* Палитра ледяного стекла (совместима с color: blue, yellow, green, pink) */
+    --glass-blue-fill-1: rgba(246, 250, 255, 0.54);
+    --glass-blue-fill-2: rgba(206, 224, 252, 0.34);
+    --glass-blue-rim: rgba(148, 180, 236, 0.52);
+    --glass-blue-dot-hi: #ffffff;
+    --glass-blue-dot-lo: #cbdcf8;
+
+    --glass-yellow-fill-1: rgba(255, 253, 244, 0.58);
+    --glass-yellow-fill-2: rgba(248, 234, 194, 0.36);
+    --glass-yellow-rim: rgba(218, 190, 122, 0.48);
+    --glass-yellow-dot-hi: #fffef9;
+    --glass-yellow-dot-lo: #f3e4bc;
+
+    --glass-green-fill-1: rgba(246, 255, 250, 0.56);
+    --glass-green-fill-2: rgba(196, 236, 218, 0.34);
+    --glass-green-rim: rgba(132, 196, 165, 0.48);
+    --glass-green-dot-hi: #fafffc;
+    --glass-green-dot-lo: #c8ead8;
+
+    --glass-pink-fill-1: rgba(255, 248, 253, 0.56);
+    --glass-pink-fill-2: rgba(244, 210, 232, 0.35);
+    --glass-pink-rim: rgba(214, 156, 192, 0.48);
+    --glass-pink-dot-hi: #fffbfe;
+    --glass-pink-dot-lo: #f1d2e5;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--ink-primary);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 54%, var(--sky-bottom) 100%);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== Зимний фон ===== */
+.snowfall-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.winter-landscape {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 65% 55% at 80% 14%, rgba(255, 255, 255, 0.92) 0%, rgba(245, 249, 255, 0.48) 38%, rgba(230, 240, 255, 0) 74%),
+        radial-gradient(ellipse 50% 45% at 22% 18%, rgba(226, 237, 255, 0.55) 0%, rgba(226, 237, 255, 0) 70%),
+        linear-gradient(180deg, #e7f0ff 0%, #f5f9ff 52%, #e9f1ff 100%);
+}
+
+.winter-sunbeam {
+    position: absolute;
+    top: -12%;
+    right: -8%;
+    width: 68vw;
+    height: 68vw;
+    max-width: 960px;
+    max-height: 960px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.34) 32%, rgba(255, 255, 255, 0) 68%);
+    filter: blur(18px);
+    opacity: 0.9;
+}
+
+.pine-cluster {
+    position: absolute;
+    bottom: clamp(56px, 11vh, 128px);
+    width: clamp(240px, 29vw, 460px);
+    height: auto;
+}
+
+.pine-cluster--left { left: -38px; }
+.pine-cluster--right { right: -38px; }
+
+.snow-drifts {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(180px, 34vh, 330px);
+}
+
+.snow-foreground-glow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(58px, 10vh, 110px);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(242, 247, 255, 0.72) 55%, rgba(232, 241, 254, 0.96) 100%);
+}
+
+.svg-filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+/* ===== Верхняя шапка ===== */
+.top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 18px 26px;
+    pointer-events: none;
+}
+
+.top-bar > * {
+    pointer-events: auto;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ===== Уведомления (flash & errors) ===== */
+.toast-stack {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    width: min(92vw, 460px);
+}
+
+.toast {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 30px rgba(108, 140, 196, 0.18);
+    color: var(--ink-strong);
+    font-size: 0.92rem;
+    font-weight: 700;
+    animation: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.toast--error {
+    border-radius: 18px;
+    background: rgba(255, 244, 247, 0.9);
+    border-color: rgba(219, 138, 160, 0.5);
+    color: #9e435d;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.toast--hiding {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== Основной контейнер ===== */
+.app-main {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== Кнопки в стиле ледяного стекла ===== */
+.frost-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(242, 248, 255, 0.68);
+    backdrop-filter: blur(12px);
+    color: var(--ink-strong);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(114, 144, 196, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.frost-btn:hover {
+    background: rgba(255, 255, 255, 0.92);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(114, 144, 196, 0.22);
+}
+
+.frost-btn--primary {
+    background: linear-gradient(135deg, #83a4db 0%, #6688c2 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 20px rgba(99, 133, 196, 0.28);
+}
+
+.frost-btn--primary:hover {
+    background: linear-gradient(135deg, #7799d4 0%, #597cb8 100%);
+    color: #ffffff;
+}
+
+.frost-btn--danger {
+    background: rgba(255, 236, 241, 0.82);
+    color: #b44c69;
+    border-color: rgba(224, 150, 171, 0.5);
+}
+
+.frost-btn--danger:hover {
+    background: #ffe0e8;
+}
+
+@media (max-width: 640px) {
+    .top-bar { padding: 14px 16px; }
+}
