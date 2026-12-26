@@ -1,0 +1,86 @@
+#cloud-config
+package_update: true
+package_upgrade: false
+
+packages:
+  - ca-certificates
+  - curl
+  - git
+
+write_files:
+  - path: /opt/snownotes-deploy.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      exec > >(tee -a /var/log/snownotes-deploy.log) 2>&1
+      echo "=== SnowNotes deploy started: $(date -u) ==="
+
+      # 1. Установка Docker и Docker Compose plugin (если ещё не установлены)
+      if ! command -v docker >/dev/null 2>&1; then
+        curl -fsSL https://get.docker.com | sh
+      fi
+      systemctl enable --now docker
+
+      # 2. Клонирование репозитория
+      mkdir -p /opt
+      if [ ! -d /opt/notes-board/.git ]; then
+        git clone https://github.com/uniqwer77/notes-board.git /opt/notes-board
+      fi
+      cd /opt/notes-board
+
+      # 3. Публикуем Nginx на порту 80 (для Yandex ALB) и убираем проброс порта 5432 у PostgreSQL
+      python3 - <<'PY'
+      from pathlib import Path
+      p = Path("docker-compose.yml")
+      text = p.read_text()
+      text = text.replace('"8080:80"', '"80:80"')
+      text = text.replace('    ports:\n      - "5432:5432"\n', '')
+      p.write_text(text)
+      PY
+
+      # 4. Создаём production .env (замените <YOUR_ANALYZER_TOKEN> перед запуском!)
+      cp -f app/.env.example app/.env
+      sed -i 's|^APP_NAME=.*|APP_NAME=SnowNotes|' app/.env
+      sed -i 's|^APP_ENV=.*|APP_ENV=production|' app/.env
+      sed -i 's|^APP_DEBUG=.*|APP_DEBUG=false|' app/.env
+      sed -i 's|^APP_URL=.*|APP_URL=http://localhost|' app/.env
+      sed -i 's|^ASSET_URL=.*|ASSET_URL=https://storage.yandexcloud.net/snownotes-static|' app/.env
+      sed -i 's|^NOTE_ANALYZER_URL=.*|NOTE_ANALYZER_URL=https://functions.yandexcloud.net/d4ereugf8mjocgk7c1bv|' app/.env
+      sed -i 's|^NOTE_ANALYZER_TOKEN=.*|NOTE_ANALYZER_TOKEN=<YOUR_ANALYZER_TOKEN>|' app/.env
+      sed -i 's|^NOTE_ANALYZER_TIMEOUT=.*|NOTE_ANALYZER_TIMEOUT=3|' app/.env
+
+      # 5. Права на запись для Laravel
+      mkdir -p app/storage/framework/{cache,sessions,views} app/storage/logs app/bootstrap/cache
+      chown -R 33:33 app/storage app/bootstrap/cache
+      chmod -R 775 app/storage app/bootstrap/cache
+
+      # 6. Сборка и запуск контейнеров
+      docker compose up -d --build
+
+      # 7. Установка PHP-зависимостей (в gitignore нет vendor/)
+      docker compose exec -T app composer install --no-dev --optimize-autoloader --no-interaction
+
+      # 8. Генерация ключа приложения
+      docker compose exec -T app php artisan key:generate --force
+
+      # 9. Ожидание готовности PostgreSQL и запуск миграций
+      for i in $(seq 1 30); do
+        if docker compose exec -T postgres pg_isready -U notes_user -d notes_db >/dev/null 2>&1; then
+          break
+        fi
+        sleep 2
+      done
+      docker compose exec -T app php artisan migrate --force
+      docker compose exec -T app php artisan config:cache
+      docker compose exec -T app php artisan route:cache
+      docker compose exec -T app php artisan view:cache
+
+      # 10. Финальные права после artisan
+      chown -R 33:33 app/storage app/bootstrap/cache
+
+      echo "=== SnowNotes deploy finished: $(date -u) ==="
+
+runcmd:
+  - /opt/snownotes-deploy.sh

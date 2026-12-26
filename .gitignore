@@ -1,2 +1,19 @@
 .vscode/
 __pycache__/
+
+# Secrets & environment
+.env
+app/.env
+*.pem
+*.key
+authorized_key.json
+cloud-init.yaml
+
+# Terraform
+terraform/.terraform/
+terraform/.build/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars.json
+.terraform.lock.hcl

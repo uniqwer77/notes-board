@@ -1,0 +1,121 @@
+#cloud-config
+users:
+  - name: ${vm_user}
+    groups: sudo
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - ca-certificates
+  - curl
+  - git
+
+write_files:
+  - path: /opt/snownotes-deploy.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      exec > >(tee -a /var/log/snownotes-deploy.log) 2>&1
+      echo "=== SnowNotes deploy started: $(date -u) ==="
+
+      # 1. Установка Docker и Docker Compose plugin
+      if ! command -v docker >/dev/null 2>&1; then
+        curl -fsSL https://get.docker.com | sh
+      fi
+      systemctl enable --now docker
+
+      # 2. Клонирование репозитория
+      mkdir -p /opt
+      if [ ! -d /opt/notes-board/.git ]; then
+        git clone --branch "${repo_branch}" "${repo_url}" /opt/notes-board
+      fi
+      cd /opt/notes-board
+
+      # 3. Публикуем Nginx на порту 80 (для ALB), скрываем порт 5432 PostgreSQL и задаём креды БД
+      python3 - <<'PY'
+      from pathlib import Path
+      p = Path("docker-compose.yml")
+      text = p.read_text()
+      text = text.replace('"8080:80"', '"80:80"')
+      text = text.replace('    ports:\n      - "5432:5432"\n', '')
+      text = text.replace('POSTGRES_DB: notes_db', 'POSTGRES_DB: ${db_name}')
+      text = text.replace('POSTGRES_USER: notes_user', 'POSTGRES_USER: ${db_user}')
+      text = text.replace('POSTGRES_PASSWORD: notes_password', 'POSTGRES_PASSWORD: ${db_password}')
+      p.write_text(text)
+      PY
+
+      # 4. Формирование production .env
+      cp -f app/.env.example app/.env
+      python3 - <<'PY'
+      from pathlib import Path
+      p = Path("app/.env")
+      updates = {
+          "APP_NAME": "SnowNotes",
+          "APP_ENV": "production",
+          "APP_DEBUG": "false",
+          "APP_URL": "http://localhost",
+          "ASSET_URL": "${asset_url}",
+          "DB_DATABASE": "${db_name}",
+          "DB_USERNAME": "${db_user}",
+          "DB_PASSWORD": "${db_password}",
+          "NOTE_ANALYZER_URL": "${note_analyzer_url}",
+          "NOTE_ANALYZER_TOKEN": "${note_analyzer_token}",
+          "NOTE_ANALYZER_TIMEOUT": "3",
+      }
+      lines = p.read_text().splitlines()
+      seen = set()
+      out = []
+      for line in lines:
+          if "=" in line and not line.lstrip().startswith("#"):
+              k = line.split("=", 1)[0].strip()
+              if k in updates:
+                  out.append(f"{k}={updates[k]}")
+                  seen.add(k)
+                  continue
+          out.append(line)
+      for k, v in updates.items():
+          if k not in seen:
+              out.append(f"{k}={v}")
+      p.write_text("\n".join(out) + "\n")
+      PY
+
+      # 5. Права на запись для Laravel
+      mkdir -p app/storage/framework/cache app/storage/framework/sessions app/storage/framework/views app/storage/logs app/bootstrap/cache
+      chown -R 33:33 app/storage app/bootstrap/cache
+      chmod -R 775 app/storage app/bootstrap/cache
+
+      # 6. Сборка и запуск контейнеров
+      docker compose up -d --build
+
+      # 7. Установка PHP-зависимостей
+      docker compose exec -T app composer install --no-dev --optimize-autoloader --no-interaction
+
+      # 8. Генерация ключа приложения
+      docker compose exec -T app php artisan key:generate --force
+
+      # 9. Ожидание PostgreSQL и миграции
+      for i in $(seq 1 30); do
+        if docker compose exec -T postgres pg_isready -U "${db_user}" -d "${db_name}" >/dev/null 2>&1; then
+          break
+        fi
+        sleep 2
+      done
+      docker compose exec -T app php artisan migrate --force
+      docker compose exec -T app php artisan config:cache
+      docker compose exec -T app php artisan route:cache
+      docker compose exec -T app php artisan view:cache
+
+      # 10. Финальные права после artisan
+      chown -R 33:33 app/storage app/bootstrap/cache
+
+      echo "=== SnowNotes deploy finished: $(date -u) ==="
+
+runcmd:
+  - /opt/snownotes-deploy.sh

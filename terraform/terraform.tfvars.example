@@ -1,0 +1,20 @@
+# Скопируйте этот файл в terraform.tfvars и заполните своими значениями.
+# Файл terraform.tfvars добавлен в .gitignore и не попадает в Git.
+
+cloud_id       = "b1gxxxxxxxxxxxxxxxxx"
+folder_id      = "b1gxxxxxxxxxxxxxxxxx"
+zone           = "ru-central1-a"
+project_prefix = "snownotes"
+
+# Должно быть глобально уникальным во всём Yandex Object Storage
+bucket_name = "snownotes-static-example-2026"
+
+repo_url    = "https://github.com/uniqwer77/notes-board.git"
+repo_branch = "main"
+
+vm_user        = "ubuntu"
+ssh_public_key = "ssh-ed25519 AAAA... user@host"
+
+# Секреты (можно также передавать через TF_VAR_analyzer_token и TF_VAR_db_password)
+analyzer_token = "replace-with-strong-random-token"
+db_password    = "replace-with-strong-db-password"
